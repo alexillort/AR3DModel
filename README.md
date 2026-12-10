@@ -2,14 +2,6 @@
 
 Aplicación web para visualizar modelos de Sketchfab y archivos `.glb` o descargas glTF `.zip` en realidad aumentada desde un celular compatible.
 
-## Publicar en GitHub Pages
-
-1. Crea un repositorio y sube `index.html`, `app.js` y este `README.md` a la raíz.
-2. En **Settings → Pages**, elige **Deploy from a branch**, rama **main** y carpeta **/(root)**.
-3. Abre la dirección HTTPS que GitHub Pages genere en Chrome para Android o Safari para iPhone.
-
-No requiere instalación, compilación ni variables de entorno. El navegador debe poder cargar `model-viewer` y JSZip desde las URL CDN incluidas en `index.html`.
-
 ## Uso
 
 - **Sketchfab:** pega el enlace del modelo y pulsa **Abrir**. Si hay un token guardado, la app descarga el modelo con sus texturas y lo prepara para AR automáticamente; si no, muestra el visor de Sketchfab y el botón **Agregar token para ver en AR**.
