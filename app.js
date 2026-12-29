@@ -56,6 +56,10 @@ function parseSketch(value) {
 }
 function release() { for (const url of objectUrls) URL.revokeObjectURL(url); objectUrls = []; }
 function clean() {
+  $('tools').classList.add('hidden');
+  $('surfaceAR').classList.add('hidden');
+  $('motion').classList.add('hidden');
+  $('surfaceAR').onclick = $('clip').onchange = $('play').onclick = null;
   release(); viewer.replaceChildren(); viewer.classList.remove('hidden'); empty.classList.add('hidden');
   attribution.classList.add('hidden'); attribution.replaceChildren(); actions.classList.add('hidden');
   error.textContent = ''; status.textContent = '';
@@ -74,6 +78,53 @@ function showModel(url, options = {}) {
     'ar-scale':'auto', 'ar-placement':'floor', 'shadow-intensity':'1', 'environment-image':'neutral', 'tone-mapping':'neutral'};
   for (const [name, value] of Object.entries(attrs)) mv.setAttribute(name, value);
   if (options.iosUrl) mv.setAttribute('ios-src', options.iosUrl);
+  mv.setAttribute('autoplay', '');
+  mv.addEventListener('load', async () => {
+    if (!mv.isConnected) return;
+    const clip = $('clip'), play = $('play');
+    const names = mv.availableAnimations;
+    if (names.length) {
+      clip.replaceChildren(...names.map((name, i) => new Option(name || `Animación ${i+1}`, i)));
+      clip.onchange = () => {
+        mv.animationName = names[clip.selectedIndex];
+        mv.play();
+        play.textContent = 'Pausar';
+      };
+      play.onclick = () => {
+        if (mv.paused) mv.play(); else mv.pause();
+        play.textContent = mv.paused ? 'Reproducir' : 'Pausar';
+      };
+      mv.play();
+      $('motion').classList.remove('hidden');
+      $('tools').classList.remove('hidden');
+    }
+    if (!await navigator.xr?.isSessionSupported('immersive-ar').catch(() => false) || !mv.isConnected) return;
+    const button = $('surfaceAR');
+    button.disabled = true;
+    button.textContent = 'Preparando AR…';
+    button.classList.remove('hidden');
+    $('tools').classList.remove('hidden');
+    try {
+      const {startAR} = await import('./surfaces.js');
+      if (!mv.isConnected) return;
+      button.textContent = 'AR · Piso, pared o techo';
+      button.disabled = false;
+      button.onclick = async () => {
+        button.disabled = true;
+        error.textContent = '';
+        try { await startAR(url, mv); }
+        catch (err) {
+          console.warn(err);
+          error.textContent = 'No se pudo abrir AR por superficie. Revisa los permisos de cámara o usa Ver en AR.';
+        } finally { button.disabled = false; }
+      };
+    } catch {
+      if (mv.isConnected) {
+        button.classList.add('hidden');
+        error.textContent = 'No se pudo cargar AR por superficie. Prueba Ver en AR.';
+      }
+    }
+  }, {once:true});
   mv.innerHTML = '<button slot="ar-button" class="arButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="15" rx="9" ry="4"/><path d="M12 3v9"/></svg>Ver en AR</button>';
   mv.addEventListener('error', () => { error.textContent = 'No se pudo mostrar este modelo.'; });
   mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') error.textContent = 'No se pudo iniciar AR en este dispositivo. En Android usa Chrome con Servicios de Google Play para RA.'; });

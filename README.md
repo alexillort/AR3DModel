@@ -9,6 +9,22 @@ Aplicación web para visualizar modelos de Sketchfab y archivos `.glb` o descarg
 - **Archivo:** selecciona un `.glb` o el `.zip` glTF descargado de Sketchfab. El ZIP se convierte a GLB en el navegador con todas sus texturas.
 - **AR:** toca **Ver en AR** en un celular compatible. Android usa WebXR (Chrome con Servicios de Google Play para RA), que muestra las texturas con el mismo motor del visor. iPhone usa Quick Look con el USDZ de Sketchfab o, si no existe, uno generado a partir del GLB. El funcionamiento final depende del dispositivo, navegador y modelo.
 
+### Colocar en piso, pared o techo
+
+En un navegador con WebXR, abre la app por HTTPS, carga un modelo y pulsa **AR · Piso, pared o techo** debajo del visor. **Ver en AR** conserva el visor original con sus gestos.
+
+1. Elige **Piso**, **Pared** o **Techo** y apunta al centro de la superficie. Mueve lentamente el celular hasta que aparezca el modelo.
+2. Pulsa **Colocar** para fijarlo. **Reubicar** o elegir otra superficie vuelve a buscar un plano.
+3. Ajusta **Altura Y** entre −300 y +300 cm respecto al punto de apoyo. Los valores positivos siempre suben el modelo. **Tamaño** cambia la escala sin desplazar el apoyo. **Restablecer** vuelve a 0 cm y 100 %.
+
+El modelo conserva su vertical. En el piso se apoya por la base, en el techo por arriba y en la pared por detrás (frente hacia +Z). La detección depende de los planos que reporte el dispositivo. Si no reconoce un techo liso, prueba a colocar el modelo en el piso y subirlo con Y. Ese ajuste manual no mide la altura del techo.
+
+El modo por superficie requiere WebXR con detección de planos mediante hit-test y controles HTML superpuestos. Quick Look en iPhone y el visor incrustado de Sketchfab tienen sus propios controles.
+
+### Animaciones
+
+Si el GLB o glTF descargado incluye animaciones, la primera se reproduce automáticamente. Usa el selector y **Pausar** o **Reproducir** en la vista 3D y en AR por superficie. Al salir se recupera la selección previa del visor. La descarga puede omitir animaciones visibles en Sketchfab. En Quick Look la reproducción depende del USDZ.
+
 ### Texturas
 
 Muchos modelos de Sketchfab usan materiales `KHR_materials_pbrSpecularGlossiness`, que el visor actual ya no soporta y que hacían que el modelo saliera gris o no cargara. La app los convierte a metallic-roughness al cargar: la textura de color pasa a `baseColorTexture` y el brillo (canal alfa) se convierte en una textura de rugosidad.
@@ -22,7 +38,12 @@ Los modelos descargados de Sketchfab conservan el enlace a su autor, licencia y 
 ## Archivos
 
 - `index.html`: interfaz adaptable a móvil.
+- `surfaces.js` y `placement.js`: sesión WebXR con Three.js, detección de superficies y posición del modelo.
 - `app.js`: token guardado, validación de enlaces, solicitud de descarga, conversión glTF ZIP → GLB (con conversión de materiales) y visor AR.
+
+## Pruebas locales
+
+Con Node.js 24, ejecuta `npm install --no-save --package-lock=false three@0.180.0` y después `node tests/verify.cjs`. Las pruebas cubren la clasificación de planos, el apoyo a distintas escalas y alturas y una pista de animación sintética. Para validar la cámara, prueba las tres superficies en un celular compatible, cambia de modo, reubica el modelo y sal y vuelve a entrar en AR.
 
 ## Limitaciones
 

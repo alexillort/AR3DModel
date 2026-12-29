@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
@@ -95,6 +98,18 @@ model-viewer{--poster-color:transparent;background:transparent}
 .arButton{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--signal);color:var(--ink);padding:14px 24px;font-weight:700;font-size:16px;white-space:nowrap;box-shadow:0 10px 30px #16212F33}
 .arButton:hover{background:var(--signal-deep)}
 .arButton svg{width:20px;height:20px}
+.toolbar,.motion,.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.toolbar{margin-top:12px}
+.motion{min-width:0}
+.motion select,.control{font:inherit;color:var(--ink);background:white;border:1px solid var(--line);border-radius:22px;padding:8px 13px;min-height:44px;max-width:48vw}
+#xr{display:none}
+#xr:fullscreen{background:transparent}
+#xr:xr-overlay{background:transparent}
+#xr.active{display:flex;position:fixed;inset:0;z-index:99;flex-direction:column;justify-content:space-between;align-items:center;padding: max(12px,env(safe-area-inset-top)) 8px max(12px,env(safe-area-inset-bottom));pointer-events:none}
+#xr .card{pointer-events:auto;background:#161D27EB;color:white;border-radius:22px;padding:10px;max-width:100%;display:grid;gap:8px;text-align:center;overflow:auto}
+#xr button[aria-pressed=true]{background:var(--signal);border-color:var(--signal)}
+#xr input{accent-color:var(--signal);width:40vw;max-width:220px}
+#xr .signalBtn:disabled{opacity:.65}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 4px 0}
 .attribution{font-size:13px;color:var(--slate);flex:1 1 260px}
 .attribution a{color:var(--ink)}
@@ -185,6 +200,13 @@ model-viewer{--poster-color:transparent;background:transparent}
       </div>
       <div id="viewer" class="viewer hidden"></div>
     </div>
+    <div class="toolbar hidden" id="tools">
+      <button class="signalBtn hidden" id="surfaceAR" type="button">AR · Piso, pared o techo</button>
+      <div class="motion hidden" id="motion">
+        <select id="clip" aria-label="Animación"></select>
+        <button class="control" id="play" type="button">Pausar</button>
+      </div>
+    </div>
     <div class="foot">
       <div id="attribution" class="attribution hidden"></div>
       <div id="actions" class="actions hidden">
@@ -193,6 +215,25 @@ model-viewer{--poster-color:transparent;background:transparent}
       </div>
     </div>
   </section>
+</div>
+<div id="xr">
+  <div class="card">
+    <div class="row">
+      <button class="control" data-mode="floor">Piso</button>
+      <button class="control" data-mode="wall">Pared</button>
+      <button class="control" data-mode="ceiling">Techo</button>
+      <button class="control" id="exitAR">Salir</button>
+    </div>
+    <span id="hint" role="status"></span>
+  </div>
+  <div class="card" id="adjust">
+    <label class="row">Altura Y <input id="heightY" type="range" min="-300" max="300" step="1"><output id="cm"></output></label>
+    <label class="row">Tamaño <input id="sizeAR" type="range" min="-4" max="4" step=".05"><output id="percent"></output></label>
+    <div class="row">
+      <button class="control" id="resetAR">Restablecer</button>
+      <button class="signalBtn" id="place">Colocar</button>
+    </div>
+  </div>
 </div>
 <script defer src="./app.js"></script>
 </body>
