@@ -107,7 +107,11 @@ model-viewer{--poster-color:transparent;background:transparent}
 #xr:xr-overlay{background:transparent}
 #xr.active{display:flex;position:fixed;inset:0;z-index:99;flex-direction:column;justify-content:space-between;align-items:center;padding: max(12px,env(safe-area-inset-top)) 8px max(12px,env(safe-area-inset-bottom));pointer-events:none}
 #xr .card{pointer-events:auto;background:#161D27EB;color:white;border-radius:22px;padding:10px;max-width:100%;display:grid;gap:8px;text-align:center;overflow:auto}
-.control[aria-pressed=true]{background:var(--signal);border-color:var(--signal)}
+#surfaceHint:empty{display:none}
+.control.cube{display:grid;place-items:center;width:50px;height:48px;padding:0;border-radius:15px}
+.cube svg{width:32px;height:32px;fill:var(--signal);stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.cube[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--signal);box-shadow:0 0 0 2px var(--signal)}
+.cube:hover{border-color:var(--signal)}
 #xr input{accent-color:var(--signal);width:40vw;max-width:220px}
 #xr .signalBtn:disabled{opacity:.65}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 4px 0}
@@ -136,6 +140,17 @@ model-viewer{--poster-color:transparent;background:transparent}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="cubeEdges" fill="none">
+      <path d="M16 2 29 9v14l-13 7-13-7V9Z M3 9l13 7 13-7 M16 16v14"/>
+      <path opacity=".55" stroke-dasharray="2 2" d="M16 2v14L3 23 M16 16l13 7"/>
+    </g>
+    <g id="cube-floor"><path d="M3 23l13-7 13 7-13 7Z"/><use href="#cubeEdges"/></g>
+    <g id="cube-wall"><path d="M16 16l13-7v14l-13 7Z"/><use href="#cubeEdges"/></g>
+    <g id="cube-ceiling"><path d="M3 9l13-7 13 7-13 7Z"/><use href="#cubeEdges"/></g>
+  </defs>
+</svg>
 <div class="shell">
   <header class="top">
     <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="21" rx="13" ry="6" fill="none" stroke="#161D27" stroke-width="2"/><ellipse cx="17" cy="21" rx="5" ry="2.3" fill="#FFC531"/><path d="M17 4v12" stroke="#161D27" stroke-width="2" stroke-linecap="round"/></svg>
@@ -187,15 +202,6 @@ model-viewer{--poster-color:transparent;background:transparent}
   </section>
 
   <section class="stage" aria-label="Visor 3D">
-    <div id="surfaces" style="margin-bottom:12px;text-align:center">
-      <div class="row" role="group" aria-label="Superficie AR">
-        <button class="control" data-surface="floor" aria-pressed="true">Piso</button>
-        <button class="control" data-surface="wall" aria-pressed="false">Pared</button>
-        <button class="control" data-surface="ceiling" aria-pressed="false">Techo</button>
-        <button class="signalBtn hidden" id="surfaceAR" type="button">Iniciar AR</button>
-      </div>
-      <div id="surfaceHint" role="status" style="font-size:14px;margin-top:6px">Elige una superficie y carga un modelo para iniciar AR.</div>
-    </div>
     <div class="viewport">
       <div class="floor" aria-hidden="true"></div>
       <div class="hud"><strong id="stageTitle">Vista 3D</strong><span id="status" class="status" role="status" aria-live="polite"></span></div>
@@ -208,6 +214,15 @@ model-viewer{--poster-color:transparent;background:transparent}
         
       </div>
       <div id="viewer" class="viewer hidden"></div>
+    </div>
+    <div id="surfaces" style="margin-top:12px;text-align:center">
+      <div class="row" role="group" aria-label="Superficie AR">
+        <button class="control cube" data-surface="floor" aria-label="Piso" title="Piso" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-floor"/></svg></button>
+        <button class="control cube" data-surface="wall" aria-label="Pared" title="Pared" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-wall"/></svg></button>
+        <button class="control cube" data-surface="ceiling" aria-label="Techo" title="Techo" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-ceiling"/></svg></button>
+        <button class="signalBtn hidden" id="surfaceAR" type="button">Iniciar AR</button>
+      </div>
+      <div id="surfaceHint" role="status" style="font-size:14px;margin-top:6px"></div>
     </div>
     <div class="toolbar hidden" id="tools">
       <div class="motion hidden" id="motion">
@@ -227,9 +242,9 @@ model-viewer{--poster-color:transparent;background:transparent}
 <div id="xr">
   <div class="card">
     <div class="row">
-      <button class="control" data-mode="floor">Piso</button>
-      <button class="control" data-mode="wall">Pared</button>
-      <button class="control" data-mode="ceiling">Techo</button>
+      <button class="control cube" data-mode="floor" aria-label="Piso" title="Piso"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-floor"/></svg></button>
+      <button class="control cube" data-mode="wall" aria-label="Pared" title="Pared"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-wall"/></svg></button>
+      <button class="control cube" data-mode="ceiling" aria-label="Techo" title="Techo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-ceiling"/></svg></button>
       <button class="control" id="exitAR">Salir</button>
     </div>
     <span id="hint" role="status"></span>
@@ -243,6 +258,6 @@ model-viewer{--poster-color:transparent;background:transparent}
     </div>
   </div>
 </div>
-<script defer src="./app.js?v=3"></script>
+<script defer src="./app.js?v=4"></script>
 </body>
 </html>
