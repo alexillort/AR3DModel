@@ -11,7 +11,7 @@ Aplicación web para visualizar modelos de Sketchfab y archivos `.glb` o descarg
 
 ### Colocar en piso, pared o techo
 
-En un navegador con WebXR, abre la app por HTTPS, carga un modelo y pulsa **AR · Piso, pared o techo** debajo del visor. **Ver en AR** conserva el visor original con sus gestos.
+En un navegador con WebXR, abre la app por HTTPS, carga un modelo y elige **Piso**, **Pared** o **Techo** encima del visor y pulsa **Iniciar AR**. **AR clásica** conserva el visor original con sus gestos.
 
 1. Elige **Piso**, **Pared** o **Techo** y apunta al centro de la superficie. Mueve lentamente el celular hasta que aparezca el modelo.
 2. Pulsa **Colocar** para fijarlo. **Reubicar** o elegir otra superficie vuelve a buscar un plano.

@@ -107,7 +107,7 @@ model-viewer{--poster-color:transparent;background:transparent}
 #xr:xr-overlay{background:transparent}
 #xr.active{display:flex;position:fixed;inset:0;z-index:99;flex-direction:column;justify-content:space-between;align-items:center;padding: max(12px,env(safe-area-inset-top)) 8px max(12px,env(safe-area-inset-bottom));pointer-events:none}
 #xr .card{pointer-events:auto;background:#161D27EB;color:white;border-radius:22px;padding:10px;max-width:100%;display:grid;gap:8px;text-align:center;overflow:auto}
-#xr button[aria-pressed=true]{background:var(--signal);border-color:var(--signal)}
+.control[aria-pressed=true]{background:var(--signal);border-color:var(--signal)}
 #xr input{accent-color:var(--signal);width:40vw;max-width:220px}
 #xr .signalBtn:disabled{opacity:.65}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 4px 0}
@@ -187,6 +187,15 @@ model-viewer{--poster-color:transparent;background:transparent}
   </section>
 
   <section class="stage" aria-label="Visor 3D">
+    <div id="surfaces" style="margin-bottom:12px;text-align:center">
+      <div class="row" role="group" aria-label="Superficie AR">
+        <button class="control" data-surface="floor" aria-pressed="true">Piso</button>
+        <button class="control" data-surface="wall" aria-pressed="false">Pared</button>
+        <button class="control" data-surface="ceiling" aria-pressed="false">Techo</button>
+        <button class="signalBtn hidden" id="surfaceAR" type="button">Iniciar AR</button>
+      </div>
+      <div id="surfaceHint" role="status" style="font-size:14px;margin-top:6px">Elige una superficie y carga un modelo para iniciar AR.</div>
+    </div>
     <div class="viewport">
       <div class="floor" aria-hidden="true"></div>
       <div class="hud"><strong id="stageTitle">Vista 3D</strong><span id="status" class="status" role="status" aria-live="polite"></span></div>
@@ -201,7 +210,6 @@ model-viewer{--poster-color:transparent;background:transparent}
       <div id="viewer" class="viewer hidden"></div>
     </div>
     <div class="toolbar hidden" id="tools">
-      <button class="signalBtn hidden" id="surfaceAR" type="button">AR · Piso, pared o techo</button>
       <div class="motion hidden" id="motion">
         <select id="clip" aria-label="Animación"></select>
         <button class="control" id="play" type="button">Pausar</button>
@@ -235,6 +243,6 @@ model-viewer{--poster-color:transparent;background:transparent}
     </div>
   </div>
 </div>
-<script defer src="./app.js"></script>
+<script defer src="./app.js?v=3"></script>
 </body>
 </html>

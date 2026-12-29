@@ -27,7 +27,7 @@ function disposeScene(scene) {
   }
 }
 
-export async function startAR(url, mv) {
+export async function startAR(url, mv, initialMode, onMode) {
   const root = $('xr'), place = $('place'), hint = $('hint');
   const session = await navigator.xr.requestSession('immersive-ar', {
     requiredFeatures: ['hit-test', 'dom-overlay'], domOverlay: {root}
@@ -53,10 +53,11 @@ export async function startAR(url, mv) {
     place.disabled = true;
     place.textContent = 'Colocar';
     const height = $('heightY'), size = $('sizeAR');
-    let mode = 'floor', locked = false, matrix = null, eye, bounds;
+    let mode = initialMode, locked = false, matrix = null, eye, bounds;
     const modes = root.querySelectorAll('[data-mode]');
     function search(next) {
       mode = next;
+      onMode(mode);
       locked = false;
       matrix = null;
       group.visible = false;
