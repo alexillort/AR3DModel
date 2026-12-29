@@ -9,9 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
-</script>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
@@ -98,22 +95,8 @@ model-viewer{--poster-color:transparent;background:transparent}
 .arButton{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--signal);color:var(--ink);padding:14px 24px;font-weight:700;font-size:16px;white-space:nowrap;box-shadow:0 10px 30px #16212F33}
 .arButton:hover{background:var(--signal-deep)}
 .arButton svg{width:20px;height:20px}
-.toolbar,.motion,.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.toolbar{margin-top:12px}
-.motion{min-width:0}
-.motion select,.control{font:inherit;color:var(--ink);background:white;border:1px solid var(--line);border-radius:22px;padding:8px 13px;min-height:44px;max-width:48vw}
-#xr{display:none}
-#xr:fullscreen{background:transparent}
-#xr:xr-overlay{background:transparent}
-#xr.active{display:flex;position:fixed;inset:0;z-index:99;flex-direction:column;justify-content:space-between;align-items:center;padding: max(12px,env(safe-area-inset-top)) 8px max(12px,env(safe-area-inset-bottom));pointer-events:none}
-#xr .card{pointer-events:auto;background:#161D27EB;color:white;border-radius:22px;padding:10px;max-width:100%;display:grid;gap:8px;text-align:center;overflow:auto}
-#surfaceHint:empty{display:none}
-.control.cube{display:grid;place-items:center;width:50px;height:48px;padding:0;border-radius:15px}
-.cube svg{width:32px;height:32px;fill:var(--signal);stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
-.cube[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--signal);box-shadow:0 0 0 2px var(--signal)}
-.cube:hover{border-color:var(--signal)}
-#xr input{accent-color:var(--signal);width:40vw;max-width:220px}
-#xr .signalBtn:disabled{opacity:.65}
+.motion{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.motion select{font:inherit;max-width:60%;border:1px solid var(--line);border-radius:22px;padding:8px 13px}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 4px 0}
 .attribution{font-size:13px;color:var(--slate);flex:1 1 260px}
 .attribution a{color:var(--ink)}
@@ -140,17 +123,6 @@ model-viewer{--poster-color:transparent;background:transparent}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <g id="cubeEdges" fill="none">
-      <path d="M16 2 29 9v14l-13 7-13-7V9Z M3 9l13 7 13-7 M16 16v14"/>
-      <path opacity=".55" stroke-dasharray="2 2" d="M16 2v14L3 23 M16 16l13 7"/>
-    </g>
-    <g id="cube-floor"><path d="M3 23l13-7 13 7-13 7Z"/><use href="#cubeEdges"/></g>
-    <g id="cube-wall"><path d="M16 16l13-7v14l-13 7Z"/><use href="#cubeEdges"/></g>
-    <g id="cube-ceiling"><path d="M3 9l13-7 13 7-13 7Z"/><use href="#cubeEdges"/></g>
-  </defs>
-</svg>
 <div class="shell">
   <header class="top">
     <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="21" rx="13" ry="6" fill="none" stroke="#161D27" stroke-width="2"/><ellipse cx="17" cy="21" rx="5" ry="2.3" fill="#FFC531"/><path d="M17 4v12" stroke="#161D27" stroke-width="2" stroke-linecap="round"/></svg>
@@ -215,20 +187,9 @@ model-viewer{--poster-color:transparent;background:transparent}
       </div>
       <div id="viewer" class="viewer hidden"></div>
     </div>
-    <div id="surfaces" style="margin-top:12px;text-align:center">
-      <div class="row" role="group" aria-label="Superficie AR">
-        <button class="control cube" data-surface="floor" aria-label="Piso" title="Piso" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-floor"/></svg></button>
-        <button class="control cube" data-surface="wall" aria-label="Pared" title="Pared" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-wall"/></svg></button>
-        <button class="control cube" data-surface="ceiling" aria-label="Techo" title="Techo" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-ceiling"/></svg></button>
-        <button class="signalBtn hidden" id="surfaceAR" type="button">Iniciar AR</button>
-      </div>
-      <div id="surfaceHint" role="status" style="font-size:14px;margin-top:6px"></div>
-    </div>
-    <div class="toolbar hidden" id="tools">
-      <div class="motion hidden" id="motion">
-        <select id="clip" aria-label="Animación"></select>
-        <button class="control" id="play" type="button">Pausar</button>
-      </div>
+    <div class="motion hidden" id="motion">
+      <select id="clip" aria-label="Animación"></select>
+      <button class="signalBtn" id="play" type="button">Pausar</button>
     </div>
     <div class="foot">
       <div id="attribution" class="attribution hidden"></div>
@@ -239,25 +200,6 @@ model-viewer{--poster-color:transparent;background:transparent}
     </div>
   </section>
 </div>
-<div id="xr">
-  <div class="card">
-    <div class="row">
-      <button class="control cube" data-mode="floor" aria-label="Piso" title="Piso"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-floor"/></svg></button>
-      <button class="control cube" data-mode="wall" aria-label="Pared" title="Pared"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-wall"/></svg></button>
-      <button class="control cube" data-mode="ceiling" aria-label="Techo" title="Techo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cube-ceiling"/></svg></button>
-      <button class="control" id="exitAR">Salir</button>
-    </div>
-    <span id="hint" role="status"></span>
-  </div>
-  <div class="card" id="adjust">
-    <label class="row">Altura Y <input id="heightY" type="range" min="-300" max="300" step="1"><output id="cm"></output></label>
-    <label class="row">Tamaño <input id="sizeAR" type="range" min="-4" max="4" step=".05"><output id="percent"></output></label>
-    <div class="row">
-      <button class="control" id="resetAR">Restablecer</button>
-      <button class="signalBtn" id="place">Colocar</button>
-    </div>
-  </div>
-</div>
-<script defer src="./app.js?v=5"></script>
+<script defer src="./app.js?v=6"></script>
 </body>
 </html>

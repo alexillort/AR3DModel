@@ -55,21 +55,9 @@ function parseSketch(value) {
   return uid?.toLowerCase() || null;
 }
 function release() { for (const url of objectUrls) URL.revokeObjectURL(url); objectUrls = []; }
-let surface = 'floor';
-const surfaceButtons = document.querySelectorAll('[data-surface]');
-function chooseSurface(mode) {
-  surface = mode;
-  for (const button of surfaceButtons) {
-    const selected = button.dataset.surface === mode;
-    button.setAttribute('aria-pressed', selected);
-  }
-}
-for (const button of surfaceButtons) button.onclick = () => chooseSurface(button.dataset.surface);
 function clean() {
-  $('tools').classList.add('hidden');
-  $('surfaceAR').classList.add('hidden');
   $('motion').classList.add('hidden');
-  $('surfaceAR').onclick = $('clip').onchange = $('play').onclick = null;
+  $('clip').onchange = $('play').onclick = null;
   release(); viewer.replaceChildren(); viewer.classList.remove('hidden'); empty.classList.add('hidden');
   attribution.classList.add('hidden'); attribution.replaceChildren(); actions.classList.add('hidden');
   error.textContent = ''; status.textContent = '';
@@ -80,7 +68,6 @@ function updateLoadButton() { el.loadAR.classList.toggle('hidden', !currentUid |
 /* ---------- Visor ---------- */
 function showModel(url, options = {}) {
   viewer.replaceChildren();
-  $('surfaceHint').textContent = 'Cargando el modelo…';
   const mv = document.createElement('model-viewer');
   mv.src = url; mv.alt = options.name || 'Modelo 3D';
   // Scene Viewer (Android) no puede abrir modelos blob:, así que se usa WebXR, que dibuja las texturas
@@ -90,7 +77,7 @@ function showModel(url, options = {}) {
   for (const [name, value] of Object.entries(attrs)) mv.setAttribute(name, value);
   if (options.iosUrl) mv.setAttribute('ios-src', options.iosUrl);
   mv.setAttribute('autoplay', '');
-  mv.addEventListener('load', async () => {
+  mv.addEventListener('load', () => {
     if (!mv.isConnected) return;
     const clip = $('clip'), play = $('play');
     const names = mv.availableAnimations;
@@ -107,46 +94,10 @@ function showModel(url, options = {}) {
       };
       mv.play();
       $('motion').classList.remove('hidden');
-      $('tools').classList.remove('hidden');
-    }
-    const hint = $('surfaceHint');
-    const supported = await navigator.xr?.isSessionSupported?.('immersive-ar').catch(() => false);
-    if (!mv.isConnected) return;
-    if (!supported) {
-      hint.textContent = isIOS
-        ? 'Quick Look en iPhone y iPad no admite estos modos ni el ajuste Y. Usa el visor clásico.'
-        : 'Este navegador no ofrece AR por superficie. Abre la página por HTTPS en Chrome para Android con Servicios de Google Play para RA.';
-      return;
-    }
-    const button = $('surfaceAR');
-    button.disabled = true;
-    hint.textContent = 'Preparando AR…';
-    button.classList.remove('hidden');
-    try {
-      const {startAR} = await import('./surfaces.js?v=3');
-      if (!mv.isConnected) return;
-      chooseSurface(surface);
-      hint.textContent = '';
-      button.disabled = false;
-      button.onclick = async () => {
-        button.disabled = true;
-        error.textContent = '';
-        try { await startAR(url, mv, surface, chooseSurface); }
-        catch (err) {
-          console.warn(err);
-          hint.textContent = err.name === 'NotSupportedError'
-            ? 'El dispositivo no admite la detección de superficies con controles en pantalla.'
-            : 'No se pudo abrir AR. Revisa los permisos de cámara o prueba el visor clásico.';
-        } finally { button.disabled = false; }
-      };
-    } catch {
-      if (mv.isConnected) {
-        button.classList.add('hidden');
-        hint.textContent = 'No se pudo cargar AR por superficie. Revisa la conexión o prueba el visor clásico.';
-      }
+      play.textContent = 'Pausar';
     }
   }, {once:true});
-  mv.innerHTML = '<button slot="ar-button" class="arButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="15" rx="9" ry="4"/><path d="M12 3v9"/></svg>AR clásica</button>';
+  mv.innerHTML = '<button slot="ar-button" class="arButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="15" rx="9" ry="4"/><path d="M12 3v9"/></svg>Ver en AR</button>';
   mv.addEventListener('error', () => { error.textContent = 'No se pudo mostrar este modelo.'; });
   mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') error.textContent = 'No se pudo iniciar AR en este dispositivo. En Android usa Chrome con Servicios de Google Play para RA.'; });
   viewer.append(mv);
@@ -155,7 +106,6 @@ function showModel(url, options = {}) {
 }
 function showEmbed(uid) {
   clean(); currentUid = uid;
-  $('surfaceHint').textContent = apiToken ? 'Preparando el modelo para AR…' : 'La vista previa de Sketchfab usa sus propios controles. Agrega tu token para descargar el modelo o abre un GLB o ZIP.';
   link.value = `https://sketchfab.com/models/${uid}`;
   const frame = document.createElement('iframe');
   frame.src = `https://sketchfab.com/models/${uid}/embed?autostart=1&ui_infos=0&ui_ar=1`;
@@ -372,7 +322,6 @@ async function loadDownload(uid) {
     source.href = `https://sketchfab.com/models/${uid}`; actions.classList.remove('hidden');
     metaCredit(meta || {license: {label: 'Consultar licencia y autor en Sketchfab'}}, uid);
   } catch (e) {
-    if (currentUid === uid) $('surfaceHint').textContent = 'Para usar los modos se necesita una descarga autorizada o un archivo GLB o ZIP.';
     error.textContent = e instanceof TypeError ? 'No se pudo acceder a la descarga desde este navegador.' : e.message;
   } finally {
     processing = false; open.disabled = false; status.textContent = ''; updateLoadButton();
