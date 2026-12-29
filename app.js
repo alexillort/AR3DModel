@@ -62,7 +62,6 @@ function chooseSurface(mode) {
   for (const button of surfaceButtons) {
     const selected = button.dataset.surface === mode;
     button.setAttribute('aria-pressed', selected);
-    if (selected) $('surfaceAR').textContent = 'Iniciar AR · ' + button.textContent;
   }
 }
 for (const button of surfaceButtons) button.onclick = () => chooseSurface(button.dataset.surface);
@@ -127,7 +126,7 @@ function showModel(url, options = {}) {
       const {startAR} = await import('./surfaces.js?v=3');
       if (!mv.isConnected) return;
       chooseSurface(surface);
-      hint.textContent = 'Elige una superficie y pulsa Iniciar AR. También puedes cambiarla en la cámara.';
+      hint.textContent = '';
       button.disabled = false;
       button.onclick = async () => {
         button.disabled = true;
